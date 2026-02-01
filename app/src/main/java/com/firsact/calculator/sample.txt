@@ -1,0 +1,116 @@
+/*
+
+package com.firsact.calculator
+
+
+import android.annotation.SuppressLint
+import android.os.Bundle
+import android.widget.Button
+import android.widget.ImageButton
+import android.widget.TextView
+import androidx.appcompat.app.AppCompatActivity
+
+class MainActivity : AppCompatActivity() {
+
+    private lateinit var tvExpression: TextView
+    private lateinit var tvResult: TextView
+
+    // The Activity uses the interface (Abstraction), not the concrete class directly
+    private val calculator: ICalculator = CalculatorEngine()
+
+    private var currentExpression = ""
+    private var isNewOperation = true
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContentView(R.layout.activity_main)
+
+        initViews()
+        setNumberListeners()
+        setOperatorListeners()
+        setSpecialListeners()
+    }
+
+    private fun initViews() {
+        tvExpression = findViewById(R.id.tvExpression)
+        tvResult = findViewById(R.id.tvResult)
+    }
+
+    private fun setNumberListeners() {
+        val ids = listOf(R.id.btn0, R.id.btn1, R.id.btn2, R.id.btn3, R.id.btn4,
+            R.id.btn5, R.id.btn6, R.id.btn7, R.id.btn8, R.id.btn9)
+
+        ids.forEach { id ->
+            findViewById<Button>(id).setOnClickListener {
+                if (isNewOperation) {
+                    currentExpression = ""
+                    isNewOperation = false
+                }
+                currentExpression += (it as Button).text
+                updateDisplay()
+            }
+        }
+    }
+
+    private fun setOperatorListeners() {
+        val operators = mapOf(
+            R.id.btnAdd to "+",
+            R.id.btnSubtract to "−",
+            R.id.btnMultiply to "×",
+            R.id.btnDivide to "÷"
+        )
+
+        operators.forEach { (id, symbol) ->
+            findViewById<Button>(id).setOnClickListener {
+                if (currentExpression.isNotEmpty()) {
+                    // Prevent operator doubling
+                    if (currentExpression.last().toString() in operators.values) {
+                        currentExpression = currentExpression.dropLast(1)
+                    }
+                    currentExpression += symbol
+                    isNewOperation = false
+                    updateDisplay()
+                }
+            }
+        }
+
+        findViewById<Button>(R.id.btnPercent).setOnClickListener {
+            currentExpression = calculator.handlePercent(currentExpression)
+            updateDisplay()
+        }
+    }
+
+    private fun setSpecialListeners() {
+        findViewById<Button>(R.id.btnClear).setOnClickListener {
+            currentExpression = ""
+            isNewOperation = true
+            tvExpression.text = "0"
+            tvResult.text = ""
+        }
+
+        findViewById<ImageButton>(R.id.btnBackspace).setOnClickListener {
+            if (currentExpression.isNotEmpty()) {
+                currentExpression = currentExpression.dropLast(1)
+                tvExpression.text = if (currentExpression.isEmpty()) "0" else currentExpression
+            }
+        }
+
+        findViewById<Button>(R.id.btnDecimal).setOnClickListener {
+            if (!currentExpression.contains(".")) {
+                currentExpression += "."
+                updateDisplay()
+            }
+        }
+
+        findViewById<Button>(R.id.btnEquals).setOnClickListener {
+            val result = calculator.calculate(currentExpression)
+            tvResult.text = "= $result"
+            currentExpression = result
+            isNewOperation = true
+        }
+    }
+
+    private fun updateDisplay() {
+        tvExpression.text = currentExpression
+    }
+}
